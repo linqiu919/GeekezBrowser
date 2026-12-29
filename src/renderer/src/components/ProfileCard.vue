@@ -1,5 +1,6 @@
 <template>
     <div class="profile-item">
+        <span v-if="isRunning" class="running-marker" aria-hidden="true"></span>
         <div class="profile-info">
             <div class="profile-header-row">
                 <div class="profile-drag-handle" :title="t('dragProfile')" aria-hidden="true"></div>
@@ -101,6 +102,13 @@ const getTagStyle = (tag) => {
         };
     }
     const hue = stringToHue(tag);
+    if (uiStore.theme === 'paper') {
+        return {
+            backgroundColor: `hsla(${hue}, 40%, 45%, 0.08)`,
+            color: `hsl(${hue}, 38%, 34%)`,
+            border: `1px solid hsla(${hue}, 30%, 40%, 0.2)`
+        };
+    }
     if (uiStore.theme === 'geek') {
         return {
             backgroundColor: `hsla(${hue}, 44%, 50%, 0.1)`,

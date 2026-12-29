@@ -41,6 +41,12 @@
             <button class="outline" @click="toggleSelectAllFiltered">
                 {{ allFilteredSelected ? t('unselectFiltered') : t('selectFiltered') }}
             </button>
+            <button class="danger" @click="handleDeleteAllFiltered" :disabled="filteredCount === 0">
+                <svg class="essentials-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
+                </svg>
+                {{ t('deleteAllFiltered') }}
+            </button>
             <button v-if="selectedCount > 0" class="outline" @click="handleBatchLaunch">
                 {{ `${t('batchLaunch')} (${selectedCount})` }}
             </button>
@@ -90,6 +96,8 @@ const selectedTagFilter = computed({
     get: () => profileStore.selectedTag,
     set: (value) => profileStore.setSelectedTag(value)
 });
+
+const filteredCount = computed(() => profileStore.filteredProfiles.length);
 
 const allFilteredSelected = computed(() => {
     const ids = profileStore.filteredProfiles.map(profile => profile.id);
@@ -212,21 +220,41 @@ const handleBatchLaunch = async () => {
     }
 };
 
+const deleteProfiles = async (ids) => {
+    const results = await profileService.deleteBatch(ids);
+    const failed = results.filter(item => !item.success);
+    await profileStore.loadProfiles();
+    profileStore.clearSelection();
+
+    if (failed.length > 0) {
+        uiStore.showAlert(`${t('batchDelete')} ${results.length - failed.length}/${results.length}, ${t('msgUpdateFailed')} ${failed.length}`);
+    } else {
+        uiStore.showAlert(`${t('batchDelete')} OK: ${results.length}`);
+    }
+};
+
 const handleBatchDelete = () => {
     const ids = [...profileStore.selectedIds];
     if (ids.length === 0) return;
-    uiStore.showConfirm(`${t('batchDeleteConfirm')} (${ids.length})`, async () => {
-        const results = await profileService.deleteBatch(ids);
-        const failed = results.filter(item => !item.success);
-        await profileStore.loadProfiles();
-        profileStore.clearSelection();
+    uiStore.showConfirm(`${t('batchDeleteConfirm')} (${ids.length})`, () => deleteProfiles(ids));
+};
 
-        if (failed.length > 0) {
-            uiStore.showAlert(`${t('batchDelete')} ${results.length - failed.length}/${results.length}, ${t('msgUpdateFailed')} ${failed.length}`);
-        } else {
-            uiStore.showAlert(`${t('batchDelete')} OK: ${results.length}`);
-        }
-    });
+// Select every profile in the current (tag/search) filtered list, then delete after confirmation.
+const handleDeleteAllFiltered = () => {
+    const ids = profileStore.filteredProfiles.map(profile => profile.id);
+    if (ids.length === 0) return;
+    const previousSelection = [...profileStore.selectedIds];
+    ids.forEach(id => profileStore.toggleSelected(id, true));
+    const restoreSelection = () => {
+        profileStore.clearSelection();
+        previousSelection.forEach(id => profileStore.toggleSelected(id, true));
+    };
+    uiStore.showConfirm(
+        `${t('deleteAllFilteredConfirm')} (${ids.length})`,
+        () => deleteProfiles(ids),
+        t('deleteAllFilteredNote'),
+        { okText: t('deleteAllFiltered'), onCancel: restoreSelection }
+    );
 };
 
 const toggleViewMode = () => {

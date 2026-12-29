@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, screen, shell, Tray, Menu, nativeImage, powerMonitor, safeStorage, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen, shell, Tray, Menu, nativeImage, powerMonitor, safeStorage, clipboard, systemPreferences } = require('electron');
 const path = require('path');
 const fs = require('fs-extra');
 const { spawn, exec, execSync } = require('child_process');
@@ -3708,7 +3708,7 @@ function createWindow() {
         title: "GeekEZ Browser",
         icon: resolveWindowIconPath(),
         ...(process.platform !== 'darwin'
-            ? { titleBarOverlay: { color: '#1e1e2d', symbolColor: '#ffffff', height: 35 } }
+            ? { titleBarOverlay: { color: '#f4f2ed', symbolColor: '#22201c', height: 35 } }
             : {}),
         ...materialOptions,
         webPreferences: { 
@@ -4568,6 +4568,19 @@ ipcMain.handle('test-proxy-latency-batch', async (_e, entries) => {
         return { id, ...result };
     });
 });
+// macOS frameless title bar: Electron does not apply the "double-click a window's title bar"
+// system preference to app-region drag areas, so the renderer reports the double-click here.
+ipcMain.handle('double-click-title-bar', (e) => {
+    if (process.platform !== 'darwin') return;
+    const win = BrowserWindow.fromWebContents(e.sender);
+    if (!win) return;
+    const action = systemPreferences.getUserDefault('AppleActionOnDoubleClick', 'string');
+    if (action === 'Minimize') win.minimize();
+    else if (action === 'None') return;
+    else if (win.isMaximized()) win.unmaximize();
+    else win.maximize();
+});
+
 ipcMain.handle('set-title-bar-color', (e, colors) => {
     const win = BrowserWindow.fromWebContents(e.sender);
     if (!win) return;

@@ -47,9 +47,13 @@ const t = (key) => window.t ? window.t(key) : key;
     text-align: center;
     padding: 26px 24px 22px;
     border: 1px solid rgba(0, 224, 255, 0.18);
+    /* Last two layers give an opaque base (card color over the theme's solid bg) so the
+       dialog never shows the list through it, even in themes without backdrop blur. */
     background:
         radial-gradient(circle at top, rgba(0, 224, 255, 0.12), transparent 52%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0));
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)),
+        linear-gradient(var(--card-bg), var(--card-bg)),
+        var(--bg-color);
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
 }
 

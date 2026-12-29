@@ -22,7 +22,7 @@ export const useUIStore = defineStore('ui', () => {
     const exportType = ref('all');
     
     // UI Theme & Lang
-    const theme = ref(localStorage.getItem('geekez_theme') || 'geek');
+    const theme = ref(localStorage.getItem('geekez_theme') || 'paper');
     const storedLanguage = localStorage.getItem('geekez_lang');
     const lang = ref(resolveConfiguredLanguage(storedLanguage, navigator.language));
 
@@ -96,7 +96,7 @@ export const useUIStore = defineStore('ui', () => {
     const closeSettings = () => { settingsModalVisible.value = false; };
 
     const setTheme = (newTheme, persist = true) => {
-        if (!['geek', 'light', 'dark', 'tech-gray'].includes(newTheme)) return;
+        if (!['geek', 'light', 'dark', 'tech-gray', 'paper'].includes(newTheme)) return;
         theme.value = newTheme;
         document.body.setAttribute('data-theme', newTheme);
         localStorage.setItem('geekez_theme', newTheme);
@@ -105,7 +105,8 @@ export const useUIStore = defineStore('ui', () => {
             'geek': { bg: '#1e1e2d', symbol: '#ffffff' },
             'light': { bg: '#f0f2f5', symbol: '#000000' },
             'dark': { bg: '#121212', symbol: '#ffffff' },
-            'tech-gray': { bg: '#eef8ff', symbol: '#1b2a40' }
+            'tech-gray': { bg: '#eef8ff', symbol: '#1b2a40' },
+            'paper': { bg: '#f4f2ed', symbol: '#22201c' }
         };
         const colors = themeColors[newTheme] || themeColors['geek'];
         ipcService.setTitleBarColor(colors);

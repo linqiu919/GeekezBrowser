@@ -1,5 +1,5 @@
 <template>
-    <div class="header">
+    <div class="header" @dblclick="onTitleBarDoubleClick">
         <div class="logo">
             <svg class="logo-svg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -24,6 +24,7 @@
                 <option value="light">{{ $t('themeLight') }}</option>
                 <option value="dark">{{ $t('themeDark') }}</option>
                 <option value="tech-gray">{{ $t('themeTechGray') }}</option>
+                <option value="paper">{{ $t('themePaper') }}</option>
             </select>
             <div class="icon-btn" @click="openGithub" title="Github"><svg viewBox="0 0 24 24" width="20" height="20"
                     fill="currentColor">
@@ -115,6 +116,12 @@ function parseMarkdown(notes) {
 function closeCheckingAlert() {
     uiStore.alertModalVisible = false;
 }
+
+// macOS: double-clicking empty title bar space zooms or minimizes, per System Settings.
+const onTitleBarDoubleClick = (event) => {
+    if (event.target.closest('button, select, input, a, .icon-btn, .lang-btn, .logo')) return;
+    ipcService.invoke('double-click-title-bar').catch(() => {});
+};
 
 const openGithub = () => {
     ipcService.openUrl('https://github.com/echohs/GeekezBrowser');
